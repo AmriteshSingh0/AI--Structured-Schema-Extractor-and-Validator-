@@ -1,13 +1,10 @@
-import OpenAI from "openai";
+import { generate } from "./llmClient.js";
 import dotenv from "dotenv";
 import { PersonSchema } from "./schema.js";
 
 
 dotenv.config();
 
-const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
 
 
 
@@ -42,11 +39,9 @@ export async function extractPersonfromAi(text) {
         try {
 
             const prompt = buildPrompt(text, attempt)
-            const result = await client.chat.completions.create({
-                model: "gpt-4o-mini",
-                messages: [{ role: "user", content: prompt }],
-            });
-            const rawText = result.choices[0].message.content;
+            const rawText = await generate(prompt);
+            console.log("RAW AI RESPONSE:", rawText);
+
 
 
             const cleanedText = rawText
